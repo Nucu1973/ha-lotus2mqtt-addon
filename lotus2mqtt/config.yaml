@@ -1,7 +1,7 @@
-name: Lotus2MQTT (status + comfort + flash/horn)
-version: "0.4.0"
+name: Lotus2MQTT (status + commands)
+version: "0.5.0"
 slug: lotus2mqtt
-description: Reads your Lotus Eletre's status from the Lotus cloud and publishes it to MQTT. Can start and stop climate, seat heating and steering-wheel heating (option allow_climate) and flash the lights or sound the horn (option allow_horn_flash); no other commands.
+description: Reads your Lotus Eletre's status from the Lotus cloud and publishes it to MQTT. Commands are grouped behind options that are off by default - comfort (allow_climate), flash/horn (allow_horn_flash), charging and battery preheating (allow_charging), locks, windows and sentry (allow_access).
 url: https://github.com/Nucu1973/ha-lotus2mqtt-addon
 arch:
   - amd64
@@ -19,6 +19,9 @@ options:
   interval: 60
   allow_climate: false
   allow_horn_flash: false
+  allow_charging: false
+  allow_access: false
+  allow_probe: false
 schema:
   email: email?
   captcha: str?
@@ -26,3 +29,6 @@ schema:
   interval: int(30,3600)
   allow_climate: bool
   allow_horn_flash: bool?
+  allow_charging: bool?
+  allow_access: bool?
+  allow_probe: bool?

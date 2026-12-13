@@ -18,6 +18,9 @@ CODE=$(jq -r '.code // ""' $OPTS)
 INTERVAL=$(jq -r '.interval // 60' $OPTS)
 export LOTUS_ALLOW_CLIMATE=$(jq -r 'if has("allow_climate") then .allow_climate else true end' $OPTS)
 export LOTUS_ALLOW_SIGNAL=$(jq -r '.allow_horn_flash // false' $OPTS)
+export LOTUS_ALLOW_CHARGING=$(jq -r '.allow_charging // false' $OPTS)
+export LOTUS_ALLOW_ACCESS=$(jq -r '.allow_access // false' $OPTS)
+export LOTUS_ALLOW_PROBE=$(jq -r '.allow_probe // false' $OPTS)
 note "options: email set=$([ -n "$EMAIL" ] && echo yes || echo no), captcha set=$([ -n "$CAPTCHA" ] && echo yes || echo no), code set=$([ -n "$CODE" ] && echo yes || echo no)"
 
 export MQTT_HOST=$(bashio::services mqtt "host")
@@ -32,8 +35,9 @@ rc=$?
 if [ $rc -ne 0 ]; then
   wait_forever "Waiting for sign-in (step $rc). Change the configuration and restart the add-on."
 fi
-note "Signed in. Polling Lotus every ${INTERVAL}s (climate commands: ${LOTUS_ALLOW_CLIMATE}, flash/horn: ${LOTUS_ALLOW_SIGNAL})"
-bashio::log.info "Polling Lotus every ${INTERVAL}s (climate commands: ${LOTUS_ALLOW_CLIMATE}, flash/horn: ${LOTUS_ALLOW_SIGNAL})"
+ALLOWED="comfort: ${LOTUS_ALLOW_CLIMATE}, flash/horn: ${LOTUS_ALLOW_SIGNAL}, charging: ${LOTUS_ALLOW_CHARGING}, locks/windows: ${LOTUS_ALLOW_ACCESS}, probe: ${LOTUS_ALLOW_PROBE}"
+note "Signed in. Polling Lotus every ${INTERVAL}s (${ALLOWED})"
+bashio::log.info "Polling Lotus every ${INTERVAL}s (${ALLOWED})"
 /app/lotus2mqtt run -c "$CFG" -i "$INTERVAL"
 rc=$?
 note "lotus2mqtt stopped (exit $rc); restarting in 60s"
