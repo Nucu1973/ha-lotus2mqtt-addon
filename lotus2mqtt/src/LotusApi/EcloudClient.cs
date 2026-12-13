@@ -118,6 +118,36 @@ public class EcloudClient
         return result.Data;
     }
 
+    /// <summary>A GET whose answer is handed back as it came (HTTP status + body), for the "read" command.</summary>
+    public async Task<JsonNode> GetRawAsync(string path, CancellationToken cancellationToken)
+    {
+        var response = await _client.GetAsync(path, cancellationToken);
+        return Raw((int)response.StatusCode, await response.Content.ReadAsStringAsync(cancellationToken));
+    }
+
+    /// <summary>A POST whose answer is handed back as it came, for the "probe_plan" command.</summary>
+    public async Task<JsonNode> PostRawAsync(string path, JsonObject body, CancellationToken cancellationToken)
+    {
+        using var content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        var response = await _client.PostAsync(path, content, cancellationToken);
+        return Raw((int)response.StatusCode, await response.Content.ReadAsStringAsync(cancellationToken));
+    }
+
+    private static JsonNode Raw(int status, string text)
+    {
+        if (text.Length > 60000) text = text[..60000];
+        JsonNode? parsed = null;
+        try
+        {
+            parsed = JsonNode.Parse(text);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // not JSON: keep the text
+        }
+        return new JsonObject { ["http"] = status, ["body"] = parsed ?? JsonValue.Create(text) };
+    }
+
     public async Task GetVehicleState(string vin, string userId, CancellationToken cancellationToken)
     {
         var response = await _client.GetAsync($"remote-control/vehicle/status/state/{vin}?userId={userId}", cancellationToken);
